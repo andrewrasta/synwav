@@ -128,12 +128,30 @@ static void give_input(void)                    /* PLAY goes on, HOME goes back,
 static void input(void)
 {
     static const uint8_t KN[4] = {EN_K1, EN_K2, EN_K3, EN_K4};
-    uint32_t keys = plat_keys(), btn = plat_buttons(), down = btn & ~ui.btn, ch = keys ^ ui.keys, k, lit = btn, kl = keys, pick = K.phase == PH_PICK;
+#if PLAT_SMK37
+    static const uint8_t WK[16] = PLAT_WHITE_KEYS;
+    uint64_t k37 = plat_keys37();
+    uint32_t pads = plat_pads();
+    /* Center 27 SMK-37 keys map 1:1 to the 27 sky columns; outer 10 keys & 16 RGB pads also fire sky columns */
+    uint32_t keys = (uint32_t)((k37 >> 5) & ((1ull << NKEYS) - 1u));
+    keys |= (uint32_t)(k37 & 0x1Fu);
+    keys |= (uint32_t)(((k37 >> 32) & 0x1Fu) << 22);
+    for (uint32_t p = 0; p < 16u; p++)
+        if (pads >> p & 1u)
+            keys |= 1u << WK[p];
+#else
+    uint32_t keys = plat_keys();
+#endif
+    uint32_t btn = plat_buttons(), down = btn & ~ui.btn, ch = keys ^ ui.keys, k, lit = btn, kl = keys, pick = K.phase == PH_PICK;
     int e, d;
     if (gv.st) { give_input(); return; }
+#if PLAT_SMK37
+    ui.home = 0; /* Viral FM-1 cable/OTA self-flasher disabled on SMK-37 for flash safety */
+#else
     if (!pick || !(btn >> B_HOME & 1u)) ui.home = 0;
     else if (down >> B_HOME & 1u) ui.home = plat_ms() | 1u;
     else if (ui.home && plat_ms() - ui.home > 1200u) { ui.home = 0, F[0].ready = 0, gv_open(), ui.btn = btn; return; }
+#endif
     aim();
     for (k = 0; k < NKEYS; k++) if (ch >> k & 1u) kj_key(0, k, keys >> k & 1u);
     if (!pick && (down >> B_OCTUP & 1u)) { if (F[0].store) kj_throw(0); else if (K.phase == PH_FIGHT) app_say("STORE", "EMPTY"); }
@@ -183,6 +201,19 @@ static void input(void)
     if (!set.cpu) lit |= 1u << B_SEL;
     if (ui.dirty) lit |= 1u << B_SAVE;
     plat_glow(1), plat_leds(lit, kl);
+#if PLAT_SMK37
+    for (uint32_t p = 0; p < 16u; p++) {
+        uint32_t m = 1u << WK[p];
+        uint32_t rgb = 0x101824u;
+        if (K.phase == PH_FIGHT && pc_aim.on && WK[p] == pc_aim.key && (plat_ms() >> 7 & 1u))
+            rgb = 0xFF3810u;
+        else if (keys & m)
+            rgb = 0x40F8FFu;
+        else if (kl & m)
+            rgb = 0xFF9020u;
+        plat_pad_rgb((int)p, rgb);
+    }
+#endif
 }
 void app_input_only(void) { input(); }
 void app_frame(void) { input(); }

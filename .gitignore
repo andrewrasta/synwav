@@ -5,3 +5,6 @@ dist/
 app/give_pack.h
 app/air_pack.h
 *.pem
+base/
+app/build/
+app/web/

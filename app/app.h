@@ -13,7 +13,11 @@
 void app_overload(void);
 void app_loop(void);
 enum { OBJ_SETTINGS, OBJ_PANEL, OBJ_BLE, OBJ_WIFI, OBJ_NOBJ };
+#if PLAT_SMK37
+#define APP_STORE_MAP {0xEB000u, 0xDC000u, 0xDE000u, 0xDA000u}
+#else
 #define APP_STORE_MAP {0xFC000u, 0xDC000u, 0xDE000u, 0xDA000u}
+#endif
 void app_init(void);
 void app_render(int32_t *lr, uint32_t n, uint32_t master_q12);
 void app_panic(void);

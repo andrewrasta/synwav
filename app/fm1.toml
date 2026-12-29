@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-only
 # SYNWAV's build settings (fm1-base tools/build.py)
 name = "SYNWAV"
-id_prefix = "FM-1_6837"        # package identity; no other firmware on The Firmware Hub used it on 2026-12-27
+id_prefix = "FM-1_8"           # 1-digit prefix so SMK-37 Elite_8002300 fits within 20 bytes
 usb_manufacturer = "SYNWAV"
 usb_product = "SYNWAV FM-1"
 ble = true                     # the radio is started by the own Bluetooth stack
